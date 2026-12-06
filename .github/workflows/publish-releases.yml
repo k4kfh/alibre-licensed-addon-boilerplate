@@ -1,0 +1,36 @@
+name: publish-releases
+
+# Merging a release pull request (it adds an entry to versions.json) publishes that release's draft.
+# It also keeps each release's pre-release mark in step with the entry, so a later pull request that sets
+# "prerelease" to false promotes a tested pre-release.
+on:
+  push:
+    branches: [main]
+    paths: [versions.json]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish drafts and fix pre-release marks
+        shell: bash
+        run: |
+          jq -c '.releases[]' versions.json | while read -r entry; do
+            tag="v$(jq -r .version <<<"$entry")"
+            pre=$(jq -r .prerelease <<<"$entry")
+            if ! release=$(gh release view "$tag" --json isDraft,isPrerelease); then
+              echo "::warning::No release $tag, skipped."
+              continue
+            fi
+            if [ "$(jq -r .isDraft <<<"$release")" = true ]; then
+              gh release edit "$tag" --draft=false --prerelease="$pre"
+            elif [ "$(jq -r .isPrerelease <<<"$release")" != "$pre" ]; then
+              gh release edit "$tag" --prerelease="$pre"
+            fi
+          done
