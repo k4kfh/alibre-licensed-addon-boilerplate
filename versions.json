@@ -2,6 +2,19 @@
     "schema":  1,
     "releases":  [
                      {
+                         "version":  "0.3.1",
+                         "prerelease":  true,
+                         "supportedAlibreVersions":  [
+                                                         "28.*"
+                                                     ],
+                         "installerLink":  "https://github.com/k4kfh/alibre-licensed-addon-boilerplate/releases/download/v0.3.1/LicensedAddOnBoilerplate-Setup-v0.3.1.exe",
+                         "installerSha256":  "511329e8cf3eb97af8a7bc87b5dc62951e7f612c2acd2bc03816621afefe6c9c",
+                         "checkoutPlanId":  83081,
+                         "refusedPlanIds":  [
+
+                                            ]
+                     },
+                     {
                          "version":  "0.3.0",
                          "prerelease":  true,
                          "supportedAlibreVersions":  [
